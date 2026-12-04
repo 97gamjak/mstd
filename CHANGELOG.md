@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+### Utils
+
+- add `MSTD_REF_GETTER(name)` and `INTERNAL_MSTD_REF_GETTER(name)` macros in `mstd/utils/members.hpp`: generate a non-const `get##name()` / `_get##name()` returning a mutable reference to the object an `mstd::Ref` member refers to (`name.get()`), together with the const accessor; a `static_assert` rejects an `mstd::ConstRef` (`Ref<const T>`) member for the non-const getter
+- rename `CONST_MSTD_CONST_REF_GETTER(name)` to `CONST_MSTD_REF_GETTER(name)` and `INTERNAL_CONST_MSTD_CONST_REF_GETTER(name)` to `INTERNAL_CONST_MSTD_REF_GETTER(name)` in `mstd/utils/members.hpp`, as they work for every `mstd::Ref` member (also the non-const ones)
+
 <!-- insertion marker -->
 ## [1.5.0](https://github.com/repo/owner/releases/tag/1.5.0) - 2026-11-26
 

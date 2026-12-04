@@ -84,8 +84,20 @@
 #define MSTD_DETAIL_IMPL_GETTER(impl, fn, name) \
     [[nodiscard]] constexpr auto& fn() noexcept { return impl->name; }
 
-#define MSTD_DETAIL_CONST_REF_GETTER(fn, name) \
+#define MSTD_DETAIL_MSTD_REF_CONST_GETTER(fn, name) \
     [[nodiscard]] constexpr auto& fn() const noexcept { return name.get(); }
+
+#define MSTD_DETAIL_MSTD_REF_GETTER(fn, name)                               \
+    [[nodiscard]] constexpr auto& fn() noexcept                             \
+    {                                                                       \
+        /* non-const getter: refuse an mstd::ConstRef (Ref<const T>) */     \
+        static_assert(                                                      \
+            !std::is_const_v<                                               \
+                typename std::remove_cvref_t<decltype(name)>::type>,        \
+            "Non-const getter requires an mstd::Ref, not an mstd::ConstRef" \
+        );                                                                  \
+        return name.get();                                                  \
+    }
 
 // ---- public scope: name() / name(value) ----
 
@@ -99,12 +111,14 @@
     GETTER(name)            \
     SETTER(name)
 
-// ---- internal scope: _get##name() / _get##name() from pointer ----
+// ---- internal scope: _get##name() / _get##name() from pointer
+// ----
 
 #define INTERNAL_CONST_GETTER_FROM_PTR(name) \
     MSTD_DETAIL_CONST_GETTER(_get##name, *name)
-#define INTERNAL_GETTER_FROM_PTR(name) \
-    MSTD_DETAIL_GETTER(_get##name, *name) INTERNAL_CONST_GETTER(name)
+#define INTERNAL_GETTER_FROM_PTR(name)    \
+    MSTD_DETAIL_GETTER(_get##name, *name) \
+    INTERNAL_CONST_GETTER(name)
 
 // ---- public scope: get##name() / set##name(value) ----
 
@@ -112,14 +126,23 @@
     MSTD_DETAIL_CONST_PROPERTY_GETTER(get##name, name)
 #define PROPERTY_SETTER(name) MSTD_DETAIL_PROPERTY_SETTER(set##name, name)
 
-// ---- public scope: get##name() returning a const reference to name.get() ----
+// ---- public scope: get##name() returning a (const) reference to
+// name.get()
+// ----
 
-#define CONST_MSTD_CONST_REF_GETTER(name) \
-    MSTD_DETAIL_CONST_REF_GETTER(get##name, name)
-#define INTERNAL_CONST_MSTD_CONST_REF_GETTER(name) \
-    MSTD_DETAIL_CONST_REF_GETTER(_get##name, name)
+#define CONST_MSTD_REF_GETTER(name) \
+    MSTD_DETAIL_MSTD_REF_CONST_GETTER(get##name, name)
+#define MSTD_REF_GETTER(name)                   \
+    MSTD_DETAIL_MSTD_REF_GETTER(get##name, name) \
+    CONST_MSTD_REF_GETTER(name)
+#define INTERNAL_CONST_MSTD_REF_GETTER(name) \
+    MSTD_DETAIL_MSTD_REF_CONST_GETTER(_get##name, name)
+#define INTERNAL_MSTD_REF_GETTER(name)           \
+    MSTD_DETAIL_MSTD_REF_GETTER(_get##name, name) \
+    INTERNAL_CONST_MSTD_REF_GETTER(name)
 
-// ---- public scope: static get##name() / static set##name(value) ----
+// ---- public scope: static get##name() / static set##name(value)
+// ----
 
 #define STATIC_GETTER(name) MSTD_DETAIL_STATIC_GETTER(get##name, name)
 #define STATIC_SETTER(name) MSTD_DETAIL_STATIC_SETTER(set##name, name)
@@ -131,8 +154,9 @@
 
 #define IMPL_CONST_GETTER(impl, name) \
     MSTD_DETAIL_IMPL_CONST_GETTER(impl, get##name, name)
-#define IMPL_GETTER(impl, name) \
-    MSTD_DETAIL_IMPL_GETTER(impl, get##name, name) IMPL_CONST_GETTER(impl, name)
+#define IMPL_GETTER(impl, name)                    \
+    MSTD_DETAIL_IMPL_GETTER(impl, get##name, name) \
+    IMPL_CONST_GETTER(impl, name)
 
 // ---- protected / private scope: _name_() / _name_(value) ----
 
@@ -141,7 +165,8 @@
     MSTD_DETAIL_GETTER(_get##name, name) INTERNAL_CONST_GETTER(name)
 #define INTERNAL_SETTER(name) MSTD_DETAIL_SETTER(_set##name, name)
 
-// ---- protected / private scope: _get##name() / _set##name(value) ----
+// ---- protected / private scope: _get##name() / _set##name(value)
+// ----
 
 #define INTERNAL_CONST_PROPERTY_GETTER(name) \
     MSTD_DETAIL_CONST_PROPERTY_GETTER(_get##name, name)
