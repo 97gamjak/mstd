@@ -99,6 +99,26 @@
         return name.get();                                                  \
     }
 
+// the trailing arguments (...) list the allowed index types
+#define MSTD_DETAIL_CONST_GETTER_INDEX(fn, name, ...)                 \
+    template <typename MstdIndex>                                     \
+    requires(::mstd::detail::index_allowed_v<MstdIndex, __VA_ARGS__>) \
+    [[nodiscard]] constexpr decltype(auto) fn(const MstdIndex& index) \
+        const noexcept                                                \
+    {                                                                 \
+        return ::mstd::detail::getter_value(                          \
+            name[::mstd::detail::to_index(index)]                     \
+        );                                                            \
+    }
+
+#define MSTD_DETAIL_GETTER_INDEX(fn, name, ...)                       \
+    template <typename MstdIndex>                                     \
+    requires(::mstd::detail::index_allowed_v<MstdIndex, __VA_ARGS__>) \
+    [[nodiscard]] constexpr auto& fn(const MstdIndex& index) noexcept \
+    {                                                                 \
+        return name[::mstd::detail::to_index(index)];                 \
+    }
+
 // ---- public scope: name() / name(value) ----
 
 #define CONST_GETTER(name) MSTD_DETAIL_CONST_GETTER(get##name, name)
@@ -132,12 +152,12 @@
 
 #define CONST_MSTD_REF_GETTER(name) \
     MSTD_DETAIL_MSTD_REF_CONST_GETTER(get##name, name)
-#define MSTD_REF_GETTER(name)                   \
+#define MSTD_REF_GETTER(name)                    \
     MSTD_DETAIL_MSTD_REF_GETTER(get##name, name) \
     CONST_MSTD_REF_GETTER(name)
 #define INTERNAL_CONST_MSTD_REF_GETTER(name) \
     MSTD_DETAIL_MSTD_REF_CONST_GETTER(_get##name, name)
-#define INTERNAL_MSTD_REF_GETTER(name)           \
+#define INTERNAL_MSTD_REF_GETTER(name)            \
     MSTD_DETAIL_MSTD_REF_GETTER(_get##name, name) \
     INTERNAL_CONST_MSTD_REF_GETTER(name)
 
@@ -172,5 +192,16 @@
     MSTD_DETAIL_CONST_PROPERTY_GETTER(_get##name, name)
 #define INTERNAL_PROPERTY_SETTER(name) \
     MSTD_DETAIL_PROPERTY_SETTER(_set##name, name)
+
+// ---- public scope: get##name(index) -> name[index] ----
+// index may be an integer or a type with a .get() method (strong index)
+// usage: GETTER_INDEX(_member, std::size_t, AtomIndex) -- the trailing
+// arguments are the allowed index types
+#define CONST_GETTER_INDEX(name, ...) \
+    MSTD_DETAIL_CONST_GETTER_INDEX(get##name, name, __VA_ARGS__)
+
+#define GETTER_INDEX(name, ...)                            \
+    MSTD_DETAIL_GETTER_INDEX(get##name, name, __VA_ARGS__) \
+    MSTD_DETAIL_CONST_GETTER_INDEX(get##name, name, __VA_ARGS__)
 
 #endif   // __MSTD__UTILS__MEMBERS_HPP__

@@ -23,6 +23,7 @@
 #ifndef __MSTD__SHARED__TRAITS__GETTER_HPP__
 #define __MSTD__SHARED__TRAITS__GETTER_HPP__
 
+#include <cstddef>
 #include <type_traits>
 
 namespace mstd::detail
@@ -46,6 +47,32 @@ namespace mstd::detail
         else
             return (v);   // returns const T&
     }
+
+    /**
+     * Converts an index argument to std::size_t. Accepts anything implicitly
+     * convertible to std::size_t (integers) or strong index types exposing
+     * a .get() method returning such a value.
+     */
+    template <typename Index>
+    [[nodiscard]] constexpr std::size_t to_index(const Index &index) noexcept
+    {
+        if constexpr (requires { index.get(); })
+            return static_cast<std::size_t>(index.get());
+        else
+            return static_cast<std::size_t>(index);
+    }
+
+    /**
+     * True if Index is one of the Allowed types. Integral types are
+     * interchangeable (so a literal 0 is accepted where std::size_t is
+     * allowed); every other type has to match exactly (ignoring cv/ref).
+     */
+    template <typename Index, typename... Allowed>
+    inline constexpr bool index_allowed_v =
+        ((std::is_same_v<std::remove_cvref_t<Index>, Allowed> ||
+          (std::is_integral_v<std::remove_cvref_t<Index>> &&
+           std::is_integral_v<Allowed>) ) ||
+         ...);
 
     template <typename T>
     using getter_t =
