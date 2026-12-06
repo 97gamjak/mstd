@@ -4,12 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+<!-- insertion marker -->
+## [1.7.0](https://github.com/repo/owner/releases/tag/1.7.0) - 2026-12-06
+
 ### Utils
 
 - add `GETTER_INDEX(name, ...)` and `CONST_GETTER_INDEX(name, ...)` macros in `mstd/utils/members.hpp`: generate `get##name(index)` accessors returning `name[index]` (mutable and const, or const only); the trailing arguments list the allowed index types, which may be integers or strong index types exposing a `.get()` method, anything else is rejected at compile time
 - add `mstd::detail::to_index` and `mstd::detail::index_allowed_v` helpers in `mstd/shared/traits/getter.hpp`
 
-<!-- insertion marker -->
 ## [1.6.0](https://github.com/repo/owner/releases/tag/1.6.0) - 2026-12-04
 
 ### Utils
@@ -408,6 +410,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fix
 
 - add permissions to create tag workflow
+
 
 
 
