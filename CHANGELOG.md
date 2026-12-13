@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+### Types
+
+- `mstd::StrongType` with the `ORDERED` trait can now be compared directly with its underlying type `T` (`<=>` and `==`), in addition to comparison with another `StrongType` of the same kind
+- `operator<=>` of `mstd::StrongType` is now user-provided instead of defaulted, comparing the underlying values
+- mark `StrongType::toString()` as `[[nodiscard]]`
+
+### Utils
+
+- add `CONST_GETTER_FROM_PTR(name)` and `GETTER_FROM_PTR(name)` macros in `mstd/utils/members.hpp`: generate public `get##name()` accessors that dereference a pointer member (`*name`), const only or mutable together with const
+- add `CONST_GETTER_INDEX_FROM_PTR(name, ...)` and `GETTER_INDEX_FROM_PTR(name, ...)` macros in `mstd/utils/members.hpp`: the indexed counterparts of the pointer getters, with the trailing arguments listing the allowed index types
+- `GETTER_INDEX(name, ...)` now reuses `CONST_GETTER_INDEX(name, ...)` for its const accessor
+
 <!-- insertion marker -->
 ## [1.7.0](https://github.com/repo/owner/releases/tag/1.7.0) - 2026-12-06
 

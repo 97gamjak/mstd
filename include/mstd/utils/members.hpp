@@ -119,6 +119,25 @@
         return name[::mstd::detail::to_index(index)];                 \
     }
 
+#define MSTD_DETAIL_CONST_GETTER_INDEX_FROM_PTR(fn, name, ...)        \
+    template <typename MstdIndex>                                     \
+    requires(::mstd::detail::index_allowed_v<MstdIndex, __VA_ARGS__>) \
+    [[nodiscard]] constexpr decltype(auto) fn(const MstdIndex& index) \
+        const noexcept                                                \
+    {                                                                 \
+        return *::mstd::detail::getter_value(                         \
+            name[::mstd::detail::to_index(index)]                     \
+        );                                                            \
+    }
+
+#define MSTD_DETAIL_GETTER_INDEX_FROM_PTR(fn, name, ...)              \
+    template <typename MstdIndex>                                     \
+    requires(::mstd::detail::index_allowed_v<MstdIndex, __VA_ARGS__>) \
+    [[nodiscard]] constexpr auto& fn(const MstdIndex& index) noexcept \
+    {                                                                 \
+        return *(name[::mstd::detail::to_index(index)]);              \
+    }
+
 // ---- public scope: name() / name(value) ----
 
 #define CONST_GETTER(name) MSTD_DETAIL_CONST_GETTER(get##name, name)
@@ -130,6 +149,10 @@
 #define GETTER_SETTER(name) \
     GETTER(name)            \
     SETTER(name)
+#define CONST_GETTER_FROM_PTR(name) MSTD_DETAIL_CONST_GETTER(get##name, *name)
+#define GETTER_FROM_PTR(name)            \
+    MSTD_DETAIL_GETTER(get##name, *name) \
+    CONST_GETTER_FROM_PTR(name)
 
 // ---- internal scope: _get##name() / _get##name() from pointer
 // ----
@@ -199,9 +222,12 @@
 // arguments are the allowed index types
 #define CONST_GETTER_INDEX(name, ...) \
     MSTD_DETAIL_CONST_GETTER_INDEX(get##name, name, __VA_ARGS__)
-
 #define GETTER_INDEX(name, ...)                            \
     MSTD_DETAIL_GETTER_INDEX(get##name, name, __VA_ARGS__) \
-    MSTD_DETAIL_CONST_GETTER_INDEX(get##name, name, __VA_ARGS__)
+    CONST_GETTER_INDEX(name, __VA_ARGS__)
+#define CONST_GETTER_INDEX_FROM_PTR(name, ...) \
+    MSTD_DETAIL_CONST_GETTER_INDEX(get##name, *name, __VA_ARGS__)
+#define GETTER_INDEX_FROM_PTR(name, ...) \
+    MSTD_DETAIL_GETTER_INDEX_FROM_PTR(get##name, name, __VA_ARGS__)
 
 #endif   // __MSTD__UTILS__MEMBERS_HPP__
