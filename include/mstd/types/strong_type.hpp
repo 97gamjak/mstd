@@ -103,11 +103,37 @@ namespace mstd
             (Traits & StrongTypeTrait::BOOLEAN) && std::convertible_to<T, bool>
         );
 
+        // comparison with another StrongType of the same kind
         [[nodiscard]]
-        constexpr auto operator<=>(const StrongType &) const
-        requires(static_cast<bool>(Traits &StrongTypeTrait::ORDERED) &&
-                 std::three_way_comparable<T>)
-        = default;
+        constexpr auto operator<=>(const StrongType &other) const
+        requires(
+            static_cast<bool>(Traits &StrongTypeTrait::ORDERED) &&
+            std::three_way_comparable<T>
+        )
+        {
+            return _value <=> other._value;
+        }
+
+        // comparison with the underlying type T
+        [[nodiscard]]
+        constexpr auto operator<=>(const T &other) const
+        requires(
+            static_cast<bool>(Traits &StrongTypeTrait::ORDERED) &&
+            std::three_way_comparable<T>
+        )
+        {
+            return _value <=> other;
+        }
+
+        [[nodiscard]]
+        constexpr bool operator==(const T &other) const
+        requires(
+            static_cast<bool>(Traits &StrongTypeTrait::ORDERED) &&
+            std::equality_comparable<T>
+        )
+        {
+            return _value == other;
+        }
 
         [[nodiscard]]
         constexpr bool operator==(const StrongType &) const
@@ -167,6 +193,7 @@ namespace mstd
         constexpr StrongType operator--(int)
         requires(static_cast<bool>(Traits &StrongTypeTrait::INCREMENT));
 
+        [[nodiscard]]
         std::string toString() const
         requires HasToString<Tag, T>;
     };
