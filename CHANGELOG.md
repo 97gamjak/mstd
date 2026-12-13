@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+### Utils
+
+- add `ADDER(name)` and `INTERNAL_ADDER(name)` macros in `mstd/utils/members.hpp`: generate `add##name(value)` / `_add##name(value)` member functions performing `name += value`
+
 <!-- insertion marker -->
 ## [1.8.0](https://github.com/repo/owner/releases/tag/1.8.0) - 2026-12-13
 

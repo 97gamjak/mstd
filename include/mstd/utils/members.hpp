@@ -50,6 +50,14 @@
         name = value;                                                       \
     }
 
+#define MSTD_DETAIL_ADDER(fn, name)                                         \
+    constexpr void fn(                                                      \
+        ::mstd::detail::getter_t<std::remove_cvref_t<decltype(name)>> value \
+    ) noexcept(noexcept(name += value))                                     \
+    {                                                                       \
+        name += value;                                                      \
+    }
+
 #define MSTD_DETAIL_PROPERTY_SETTER(fn, name)                               \
     void fn(                                                                \
         ::mstd::detail::getter_t<                                           \
@@ -153,6 +161,14 @@
 #define GETTER_FROM_PTR(name)            \
     MSTD_DETAIL_GETTER(get##name, *name) \
     CONST_GETTER_FROM_PTR(name)
+
+// ---- public scope: add##name(value) -> name += value ----
+
+#define ADDER(name) MSTD_DETAIL_ADDER(add##name, name)
+
+// ---- internal scope: _add##name(value) -> name += value ----
+
+#define INTERNAL_ADDER(name) MSTD_DETAIL_ADDER(_add##name, name)
 
 // ---- internal scope: _get##name() / _get##name() from pointer
 // ----
