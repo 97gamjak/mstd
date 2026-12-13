@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+<!-- insertion marker -->
+## [1.8.0](https://github.com/repo/owner/releases/tag/1.8.0) - 2026-12-13
+
 ### Types
 
 - `mstd::StrongType` with the `ORDERED` trait can now be compared directly with its underlying type `T` (`<=>` and `==`), in addition to comparison with another `StrongType` of the same kind
@@ -16,7 +19,6 @@ All notable changes to this project will be documented in this file.
 - add `CONST_GETTER_INDEX_FROM_PTR(name, ...)` and `GETTER_INDEX_FROM_PTR(name, ...)` macros in `mstd/utils/members.hpp`: the indexed counterparts of the pointer getters, with the trailing arguments listing the allowed index types
 - `GETTER_INDEX(name, ...)` now reuses `CONST_GETTER_INDEX(name, ...)` for its const accessor
 
-<!-- insertion marker -->
 ## [1.7.0](https://github.com/repo/owner/releases/tag/1.7.0) - 2026-12-06
 
 ### Utils
@@ -422,6 +424,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fix
 
 - add permissions to create tag workflow
+
 
 
 
