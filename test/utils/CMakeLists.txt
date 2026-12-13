@@ -48,6 +48,7 @@ endif()
 
 add_executable(mstd_tests_utils
     test_members_index.cpp
+    test_members_add.cpp
 )
 
 target_link_libraries(mstd_tests_utils
