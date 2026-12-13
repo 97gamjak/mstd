@@ -77,6 +77,61 @@ namespace mstd::detail
     template <typename T>
     using getter_t =
         std::conditional_t<detail::pass_by_value_v<T>, T, const T &>;
+
+    /**
+     * True if a value of type T can be added to a T via operator+=
+     * (arithmetic types, std::string, ...).
+     */
+    template <typename T>
+    concept plus_assignable = requires(T &t, const T &v) { t += v; };
+
+    /**
+     * True if T is a container to which elements are added via push_back
+     * (e.g. std::vector) and which is not plus_assignable.
+     */
+    template <typename T>
+    concept push_back_addable =
+        !plus_assignable<T> && requires(T &t, const typename T::value_type &v) {
+            t.push_back(v);
+        };
+
+    /**
+     * Type of the argument of an adder: T itself for plus_assignable types,
+     * the element type for push_back containers.
+     */
+    template <typename T>
+    struct adder_arg
+    {
+        using type = T;
+    };
+
+    template <push_back_addable T>
+    struct adder_arg<T>
+    {
+        using type = typename T::value_type;
+    };
+
+    template <typename T>
+    using adder_t = getter_t<typename adder_arg<T>::type>;
+
+    /**
+     * Adds a value to a member: member += value, or member.push_back(value)
+     * for containers such as std::vector.
+     */
+    template <typename T, typename V>
+    constexpr void add_to(T &member, const V &value) noexcept(
+        noexcept(member += value)
+    )
+    requires plus_assignable<T>
+    {
+        member += value;
+    }
+
+    template <push_back_addable T, typename V>
+    constexpr void add_to(T &member, const V &value)
+    {
+        member.push_back(value);
+    }
 }   // namespace mstd::detail
 
 #endif   // __MSTD__SHARED__TRAITS__GETTER_HPP__
