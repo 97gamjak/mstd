@@ -4,13 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+<!-- insertion marker -->
+## [1.9.0](https://github.com/repo/owner/releases/tag/1.9.0) - 2026-12-16
+
 ### Utils
 
 - add `ADDER(name)` and `INTERNAL_ADDER(name)` macros in `mstd/utils/members.hpp`: generate `add##name(value)` / `_add##name(value)` member functions performing `name += value`
 - `ADDER(name)` and `INTERNAL_ADDER(name)` now append via `name.push_back(value)` for containers without `operator+=` such as `std::vector`; the argument is then the element type
 - add `mstd::detail::add_to` and `mstd::detail::adder_t` helpers in `mstd/shared/traits/getter.hpp`
 
-<!-- insertion marker -->
 ## [1.8.0](https://github.com/repo/owner/releases/tag/1.8.0) - 2026-12-13
 
 ### Types
@@ -430,6 +432,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fix
 
 - add permissions to create tag workflow
+
 
 
 
