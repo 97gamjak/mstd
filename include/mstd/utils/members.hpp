@@ -50,6 +50,15 @@
         name = value;                                                       \
     }
 
+// name += value, or name.push_back(value) for containers like std::vector
+#define MSTD_DETAIL_ADDER(fn, name)                                         \
+    constexpr void fn(                                                      \
+        ::mstd::detail::adder_t<std::remove_cvref_t<decltype(name)>> value  \
+    ) noexcept(noexcept(::mstd::detail::add_to(name, value)))               \
+    {                                                                       \
+        ::mstd::detail::add_to(name, value);                                \
+    }
+
 #define MSTD_DETAIL_PROPERTY_SETTER(fn, name)                               \
     void fn(                                                                \
         ::mstd::detail::getter_t<                                           \
@@ -153,6 +162,16 @@
 #define GETTER_FROM_PTR(name)            \
     MSTD_DETAIL_GETTER(get##name, *name) \
     CONST_GETTER_FROM_PTR(name)
+
+// ---- public scope: add##name(value) -> name += value ----
+// for std::vector (and similar containers without +=) the value is appended
+// via name.push_back(value)
+
+#define ADDER(name) MSTD_DETAIL_ADDER(add##name, name)
+
+// ---- internal scope: _add##name(value) -> name += value ----
+
+#define INTERNAL_ADDER(name) MSTD_DETAIL_ADDER(_add##name, name)
 
 // ---- internal scope: _get##name() / _get##name() from pointer
 // ----
