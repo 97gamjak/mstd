@@ -51,12 +51,12 @@
     }
 
 // name += value, or name.push_back(value) for containers like std::vector
-#define MSTD_DETAIL_ADDER(fn, name)                                         \
-    constexpr void fn(                                                      \
-        ::mstd::detail::adder_t<std::remove_cvref_t<decltype(name)>> value  \
-    ) noexcept(noexcept(::mstd::detail::add_to(name, value)))               \
-    {                                                                       \
-        ::mstd::detail::add_to(name, value);                                \
+#define MSTD_DETAIL_ADDER(fn, name)                                        \
+    constexpr void fn(                                                     \
+        ::mstd::detail::adder_t<std::remove_cvref_t<decltype(name)>> value \
+    ) noexcept(noexcept(::mstd::detail::add_to(name, value)))              \
+    {                                                                      \
+        ::mstd::detail::add_to(name, value);                               \
     }
 
 #define MSTD_DETAIL_PROPERTY_SETTER(fn, name)                               \
@@ -248,5 +248,8 @@
     MSTD_DETAIL_CONST_GETTER_INDEX(get##name, *name, __VA_ARGS__)
 #define GETTER_INDEX_FROM_PTR(name, ...) \
     MSTD_DETAIL_GETTER_INDEX_FROM_PTR(get##name, name, __VA_ARGS__)
+#define INTERNAL_GETTER_INDEX(name, ...)                    \
+    MSTD_DETAIL_GETTER_INDEX(_get##name, name, __VA_ARGS__) \
+    MSTD_DETAIL_CONST_GETTER_INDEX(_get##name, name, __VA_ARGS__)
 
 #endif   // __MSTD__UTILS__MEMBERS_HPP__
