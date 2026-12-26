@@ -4,11 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+<!-- insertion marker -->
+## [1.10.0](https://github.com/repo/owner/releases/tag/1.10.0) - 2026-12-26
+
 ### Utils
 
 - add `INTERNAL_GETTER_INDEX` macro
 
-<!-- insertion marker -->
 ## [1.9.0](https://github.com/repo/owner/releases/tag/1.9.0) - 2026-12-16
 
 ### Utils
@@ -436,6 +438,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fix
 
 - add permissions to create tag workflow
+
 
 
 
