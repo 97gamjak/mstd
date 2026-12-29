@@ -24,103 +24,204 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <unistd.h>
 
 #include "mstd/file/file.hpp"
 
 namespace
 {
+    namespace fs = std::filesystem;
+
+    using mstd::FileStatus;
+    using mstd::FileType;
+
     struct TempDir
     {
-        std::filesystem::path path;
+        fs::path path;
 
         explicit TempDir(const std::string &name)
-            : path(std::filesystem::temp_directory_path() / name)
+            : path(fs::temp_directory_path() / name)
         {
-            std::filesystem::remove_all(path);
-            std::filesystem::create_directories(path);
+            std::error_code ec;
+            fs::permissions(path, fs::perms::owner_all, ec);
+            fs::remove_all(path, ec);
+            fs::create_directories(path);
         }
 
         ~TempDir()
         {
             std::error_code ec;
-            std::filesystem::remove_all(path, ec);
+            fs::permissions(path, fs::perms::owner_all, ec);
+            fs::permissions(path / "locked", fs::perms::owner_all, ec);
+            fs::remove_all(path, ec);
         }
 
         TempDir(const TempDir &)            = delete;
         TempDir &operator=(const TempDir &) = delete;
     };
+
+    bool runningAsRoot() { return ::geteuid() == 0; }
 }   // namespace
 
 TEST_CASE("File stores its file name", "[file]")
 {
-    const mstd::File file("some/path.txt", mstd::FileType::RegularFile);
-    CHECK(file.fileName() == "some/path.txt");
+    CHECK(mstd::File("some/path.txt", FileType::RegularFile).fileName() ==
+          "some/path.txt");
+    CHECK(mstd::RegularFile("a.txt").fileName() == "a.txt");
+    CHECK(mstd::Directory("some/dir").fileName() == "some/dir");
 }
 
-TEST_CASE("File::exists for regular files", "[file]")
+TEST_CASE("File::status for regular files", "[file]")
 {
     TempDir    tmp("mstd_test_file_regular");
-    const auto filePath = tmp.path / "regular.txt";
+    const auto filePath = (tmp.path / "regular.txt").string();
 
-    SECTION("missing file does not exist")
+    SECTION("missing file is NotFound")
     {
-        const mstd::File file(filePath.string(), mstd::FileType::RegularFile);
-        CHECK_FALSE(file.exists());
+        CHECK(
+            mstd::File(filePath, FileType::RegularFile).status() ==
+            FileStatus::NotFound
+        );
     }
 
-    SECTION("existing file exists")
+    SECTION("existing file is Ok")
     {
         std::ofstream(filePath) << "content";
-        const mstd::File file(filePath.string(), mstd::FileType::RegularFile);
-        CHECK(file.exists());
+        CHECK(
+            mstd::File(filePath, FileType::RegularFile).status() ==
+            FileStatus::Ok
+        );
     }
 
-    SECTION("empty file exists")
+    SECTION("empty file is Ok")
     {
         std::ofstream(filePath).flush();
-        const mstd::File file(filePath.string(), mstd::FileType::RegularFile);
-        CHECK(file.exists());
+        CHECK(
+            mstd::File(filePath, FileType::RegularFile).status() ==
+            FileStatus::Ok
+        );
     }
 
-    SECTION("directory is not a regular file")
+    SECTION("directory is WrongType")
     {
-        const mstd::File file(tmp.path.string(), mstd::FileType::RegularFile);
-        CHECK_FALSE(file.exists());
+        CHECK(
+            mstd::File(tmp.path.string(), FileType::RegularFile).status() ==
+            FileStatus::WrongType
+        );
+    }
+
+    SECTION("path below a regular file is NotFound")
+    {
+        std::ofstream(filePath) << "content";
+        CHECK(
+            mstd::File(filePath + "/child", FileType::RegularFile).status() ==
+            FileStatus::NotFound
+        );
+    }
+
+    SECTION("unreadable file is NotAccessible")
+    {
+        if (runningAsRoot())
+            SKIP("permissions are not enforced for root");
+
+        std::ofstream(filePath) << "content";
+        fs::permissions(filePath, fs::perms::none);
+        CHECK(
+            mstd::File(filePath, FileType::RegularFile).status() ==
+            FileStatus::NotAccessible
+        );
     }
 }
 
-TEST_CASE("File::exists for directories", "[file]")
+TEST_CASE("File::status for directories", "[file]")
 {
     TempDir tmp("mstd_test_file_directory");
 
-    SECTION("existing directory exists")
+    SECTION("existing directory is Ok")
     {
-        const mstd::File dir(tmp.path.string(), mstd::FileType::Directory);
-        CHECK(dir.exists());
-    }
-
-    SECTION("missing directory does not exist")
-    {
-        const mstd::File dir(
-            (tmp.path / "missing").string(),
-            mstd::FileType::Directory
+        CHECK(
+            mstd::File(tmp.path.string(), FileType::Directory).status() ==
+            FileStatus::Ok
         );
-        CHECK_FALSE(dir.exists());
     }
 
-    SECTION("regular file is not a directory")
+    SECTION("missing directory is NotFound")
     {
-        const auto filePath = tmp.path / "regular.txt";
+        CHECK(
+            mstd::File((tmp.path / "missing").string(), FileType::Directory)
+                .status() == FileStatus::NotFound
+        );
+    }
+
+    SECTION("regular file is WrongType")
+    {
+        const auto filePath = (tmp.path / "regular.txt").string();
         std::ofstream(filePath) << "content";
-        const mstd::File dir(filePath.string(), mstd::FileType::Directory);
-        CHECK_FALSE(dir.exists());
+        CHECK(
+            mstd::File(filePath, FileType::Directory).status() ==
+            FileStatus::WrongType
+        );
+    }
+
+    SECTION("unlistable directory is NotAccessible")
+    {
+        if (runningAsRoot())
+            SKIP("permissions are not enforced for root");
+
+        const auto dir = tmp.path / "locked";
+        fs::create_directory(dir);
+        fs::permissions(dir, fs::perms::none);
+        CHECK(
+            mstd::File(dir.string(), FileType::Directory).status() ==
+            FileStatus::NotAccessible
+        );
+    }
+}
+
+TEST_CASE("RegularFile and Directory helper types", "[file]")
+{
+    TempDir    tmp("mstd_test_file_helpers");
+    const auto filePath = (tmp.path / "regular.txt").string();
+    std::ofstream(filePath) << "content";
+
+    SECTION("RegularFile")
+    {
+        CHECK(mstd::RegularFile(filePath).status() == FileStatus::Ok);
+        CHECK(
+            mstd::RegularFile(tmp.path.string()).status() ==
+            FileStatus::WrongType
+        );
+        CHECK(
+            mstd::RegularFile((tmp.path / "nope").string()).status() ==
+            FileStatus::NotFound
+        );
+    }
+
+    SECTION("Directory")
+    {
+        CHECK(mstd::Directory(tmp.path.string()).status() == FileStatus::Ok);
+        CHECK(mstd::Directory(filePath).status() == FileStatus::WrongType);
+        CHECK(
+            mstd::Directory((tmp.path / "nope").string()).status() ==
+            FileStatus::NotFound
+        );
+    }
+
+    SECTION("behave like the equivalent File")
+    {
+        CHECK(mstd::RegularFile(filePath) ==
+              mstd::File(filePath, FileType::RegularFile));
+        CHECK(mstd::Directory(filePath) ==
+              mstd::File(filePath, FileType::Directory));
+        CHECK_FALSE(
+            mstd::RegularFile(filePath) ==
+            mstd::File(filePath, FileType::Directory)
+        );
     }
 }
 
 TEST_CASE("File equality", "[file]")
 {
-    using mstd::FileType;
-
     CHECK(mstd::File("a", FileType::RegularFile) ==
           mstd::File("a", FileType::RegularFile));
     CHECK_FALSE(

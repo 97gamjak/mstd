@@ -35,6 +35,14 @@ namespace mstd
 
     MSTD_ENUM(FileType, std::uint8_t, FILE_TYPE);
 
+#undef FILE_TYPE
+
+#define FILE_STATUS(X) X(Ok) X(NotFound) X(WrongType) X(NotAccessible)
+
+    MSTD_ENUM(FileStatus, std::uint8_t, FILE_STATUS);
+
+#undef FILE_STATUS
+
     /**
      * @brief Represents a file in the filesystem.
      */
@@ -48,13 +56,31 @@ namespace mstd
         explicit File(std::string fileName, FileType fileType);
 
         [[nodiscard]]
-        bool exists() const;
+        FileStatus status() const;
 
         [[nodiscard]]
         std::string fileName() const;
 
         [[nodiscard]]
         constexpr bool operator==(const File &other) const = default;
+    };
+
+    /**
+     * @brief Represents a regular file in the filesystem.
+     */
+    class RegularFile : public File
+    {
+       public:
+        explicit RegularFile(std::string fileName);
+    };
+
+    /**
+     * @brief Represents a directory in the filesystem.
+     */
+    class Directory : public File
+    {
+       public:
+        explicit Directory(std::string fileName);
     };
 }   // namespace mstd
 
