@@ -23,10 +23,18 @@
 #ifndef __MSTD__FILE__FILE_HPP__
 #define __MSTD__FILE__FILE_HPP__
 
+#include <cstdint>
 #include <string>
+
+#include "mstd/enum.hpp"
 
 namespace mstd
 {
+
+#define FILE_TYPE(X) X(RegularFile) X(Directory)
+
+    MSTD_ENUM(FileType, std::uint8_t, FILE_TYPE);
+
     /**
      * @brief Represents a file in the filesystem.
      */
@@ -34,9 +42,10 @@ namespace mstd
     {
        private:
         std::string _fileName;
+        FileType    _fileType;
 
        public:
-        explicit File(std::string fileName);
+        explicit File(std::string fileName, FileType fileType);
 
         [[nodiscard]]
         bool exists() const;
@@ -49,7 +58,7 @@ namespace mstd
     };
 }   // namespace mstd
 
-#ifndef __MSTD__FILE__FILE_IMPL__HPP__
+#ifndef __MSTD__FILE__FILE_IMPL_HPP__
 #include "file_impl.hpp"   // IWYU pragma: export
 #endif
 
