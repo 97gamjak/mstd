@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+<!-- insertion marker -->
+## [1.11.1](https://github.com/repo/owner/releases/tag/1.11.1) - 2026-12-29
+
 ### File
 
 - add `mstd::FileStatus` enum (`Ok`, `NotFound`, `WrongType`, `NotAccessible`) in `mstd/file/file.hpp`
@@ -14,7 +17,6 @@ All notable changes to this project will be documented in this file.
 
 - rewrite the `mstd::File` tests for `status()` and add tests for `RegularFile` and `Directory`, including unreadable files and directories (skipped when running as root)
 
-<!-- insertion marker -->
 ## [1.11.0](https://github.com/repo/owner/releases/tag/1.11.0) - 2026-12-29
 
 ### File
@@ -460,6 +462,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fix
 
 - add permissions to create tag workflow
+
 
 
 
