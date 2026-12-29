@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+<!-- insertion marker -->
+## [1.11.0](https://github.com/repo/owner/releases/tag/1.11.0) - 2026-12-29
+
 ### File
 
 - add `mstd::FileType` enum (`RegularFile`, `Directory`) in `mstd/file/file.hpp`
@@ -14,7 +17,6 @@ All notable changes to this project will be documented in this file.
 
 - add unit tests for `mstd::File` (`test/file`)
 
-<!-- insertion marker -->
 ## [1.10.0](https://github.com/repo/owner/releases/tag/1.10.0) - 2026-12-26
 
 ### Utils
@@ -448,6 +450,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fix
 
 - add permissions to create tag workflow
+
 
 
 
