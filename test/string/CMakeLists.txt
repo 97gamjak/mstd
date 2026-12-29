@@ -15,7 +15,7 @@ if(NOT TARGET mstd)
         INTERFACE
         "${MSTD_ROOT_DIR}/include"
     )
-    target_compile_features(mstd INTERFACE cxx_std_20)
+    target_compile_features(mstd INTERFACE cxx_std_23)
 endif()
 
 if(NOT TARGET Catch2::Catch2WithMain)
@@ -42,7 +42,7 @@ else()
         mstd
         Catch2::Catch2WithMain
     )
-    target_compile_features(mstd_test_support INTERFACE cxx_std_20)
+    target_compile_features(mstd_test_support INTERFACE cxx_std_23)
     set(MSTD_TEST_LINK_TARGET mstd_test_support)
 endif()
 
@@ -55,7 +55,7 @@ target_link_libraries(mstd_tests_string
     "${MSTD_TEST_LINK_TARGET}"
 )
 
-target_compile_features(mstd_tests_string PRIVATE cxx_std_20)
+target_compile_features(mstd_tests_string PRIVATE cxx_std_23)
 
 include(Catch)
 catch_discover_tests(mstd_tests_string

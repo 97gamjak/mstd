@@ -71,7 +71,7 @@ if(NOT TARGET mstd_test_support)
         mstd
         Catch2::Catch2WithMain
     )
-    target_compile_features(mstd_test_support INTERFACE cxx_std_20)
+    target_compile_features(mstd_test_support INTERFACE cxx_std_23)
 endif()
 
 file(GLOB MSTD_TEST_CMAKES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "*/CMakeLists.txt")
