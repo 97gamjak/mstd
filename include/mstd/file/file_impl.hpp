@@ -26,6 +26,8 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <system_error>
+#include <utility>
 
 #include "file.hpp"
 
@@ -43,27 +45,71 @@ namespace mstd
     }
 
     /**
-     * @brief checks if a file exists and can be opened
+     * @brief constructs a RegularFile object with the given file name
      *
-     * @return true if file exists and can be opened
-     * @return false if file does not exist or cannot be opened
+     * @param fileName the name of the regular file
      */
-    inline bool File::exists() const
+    inline RegularFile::RegularFile(std::string fileName)
+        : File(std::move(fileName), FileType::RegularFile)
     {
+    }
+
+    /**
+     * @brief constructs a Directory object with the given file name
+     *
+     * @param fileName the name of the directory
+     */
+    inline Directory::Directory(std::string fileName)
+        : File(std::move(fileName), FileType::Directory)
+    {
+    }
+
+    /**
+     * @brief retrieves the status of the file
+     *
+     * @return FileStatus indicating the current status of the file
+     */
+    inline FileStatus File::status() const
+    {
+        std::error_code errorCode;
+
+        const auto statusResult = std::filesystem::status(_fileName, errorCode);
+
+        if (statusResult.type() == std::filesystem::file_type::not_found)
+        {
+            // ec is cleared or ENOENT, both fine
+            return FileStatus::NotFound;
+        }
+
+        if (errorCode)
+        {
+            // permission denied, loops, etc.
+            return FileStatus::NotAccessible;
+        }
+
         switch (_fileType)
         {
             case FileType::RegularFile:
-                if (!std::filesystem::is_regular_file(_fileName))
-                    return false;
-                break;
+            {
+                if (!std::filesystem::is_regular_file(statusResult))
+                    return FileStatus::WrongType;
+                std::ifstream file(_fileName);
+                return file.good() ? FileStatus::Ok : FileStatus::NotAccessible;
+            }
             case FileType::Directory:
-                if (!std::filesystem::is_directory(_fileName))
-                    return false;
-                break;
+            {
+                if (!std::filesystem::is_directory(statusResult))
+                    return FileStatus::WrongType;
+
+                errorCode.clear();
+                static_cast<void>(
+                    std::filesystem::directory_iterator(_fileName, errorCode)
+                );
+                return errorCode ? FileStatus::NotAccessible : FileStatus::Ok;
+            }
         }
 
-        std::ifstream file(_fileName);
-        return file.good();
+        std::unreachable();
     }
 
     /**

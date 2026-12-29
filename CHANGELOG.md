@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+### File
+
+- add `mstd::FileStatus` enum (`Ok`, `NotFound`, `WrongType`, `NotAccessible`) in `mstd/file/file.hpp`
+- **breaking:** replace `File::exists()` (returning `bool`) with `File::status()` returning a `FileStatus`, so callers can distinguish a missing path, a path of the wrong type and a path that cannot be accessed; `status()` never throws
+- add `mstd::RegularFile` and `mstd::Directory`, thin `File` subclasses that fix the `FileType` in their constructor
+
+### Tests
+
+- rewrite the `mstd::File` tests for `status()` and add tests for `RegularFile` and `Directory`, including unreadable files and directories (skipped when running as root)
+
 <!-- insertion marker -->
 ## [1.11.0](https://github.com/repo/owner/releases/tag/1.11.0) - 2026-12-29
 
