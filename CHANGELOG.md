@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+### File
+
+- add `mstd::FileType` enum (`RegularFile`, `Directory`) in `mstd/file/file.hpp`
+- **breaking:** `mstd::File` constructor now takes a `FileType` as second argument; `File::exists()` checks for a regular file or a directory accordingly
+- fix include guard check for `file_impl.hpp` in `file.hpp` (`__MSTD__FILE__FILE_IMPL_HPP__`), so the impl header is no longer included twice
+
+### Tests
+
+- add unit tests for `mstd::File` (`test/file`)
+
 <!-- insertion marker -->
 ## [1.10.0](https://github.com/repo/owner/releases/tag/1.10.0) - 2026-12-26
 

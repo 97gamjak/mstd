@@ -35,8 +35,12 @@ namespace mstd
      * @brief constructs a File object with the given file name
      *
      * @param fileName the name of the file
+     * @param fileType the type of the file (e.g., RegularFile or Directory)
      */
-    inline File::File(std::string fileName) : _fileName(std::move(fileName)) {}
+    inline File::File(std::string fileName, FileType fileType)
+        : _fileName(std::move(fileName)), _fileType(fileType)
+    {
+    }
 
     /**
      * @brief checks if a file exists and can be opened
@@ -46,8 +50,17 @@ namespace mstd
      */
     inline bool File::exists() const
     {
-        if (!std::filesystem::is_regular_file(_fileName))
-            return false;
+        switch (_fileType)
+        {
+            case FileType::RegularFile:
+                if (!std::filesystem::is_regular_file(_fileName))
+                    return false;
+                break;
+            case FileType::Directory:
+                if (!std::filesystem::is_directory(_fileName))
+                    return false;
+                break;
+        }
 
         std::ifstream file(_fileName);
         return file.good();
