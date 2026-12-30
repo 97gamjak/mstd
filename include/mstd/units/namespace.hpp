@@ -49,6 +49,7 @@ namespace mstd::units
 
     // units that should be forwarded
     inline constexpr auto Pa = mp_units::si::unit_symbols::Pa;
+    inline constexpr auto m  = mp_units::si::unit_symbols::m;
 
 }   // namespace mstd::units
 
