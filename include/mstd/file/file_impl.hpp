@@ -165,6 +165,26 @@ namespace mstd
         );
     }
 
+    /**
+     * @brief checks if the file exists as a directory in the filesystem
+     *
+     * @return true if the directory exists, false otherwise
+     */
+    inline bool File::existsAsDirectory() const
+    {
+        return _fileType == FileType::Directory && status() == FileStatus::Ok;
+    }
+
+    /**
+     * @brief checks if the regular file exists in the filesystem
+     *
+     * @return true if the regular file exists, false otherwise
+     */
+    inline bool File::existsAsRegularFile() const
+    {
+        return _fileType == FileType::RegularFile && status() == FileStatus::Ok;
+    }
+
 }   // namespace mstd
 
 #endif   // __MSTD__FILE__FILE_IMPL_HPP__

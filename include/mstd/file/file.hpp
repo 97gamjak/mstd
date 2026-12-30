@@ -75,6 +75,12 @@ namespace mstd
         [[nodiscard]]
         bool isFileNamePresent() const;
 
+        [[nodiscard]]
+        bool existsAsRegularFile() const;
+
+        [[nodiscard]]
+        bool existsAsDirectory() const;
+
         CONST_GETTER(_fileName);
         CONST_GETTER(_fileType);
     };

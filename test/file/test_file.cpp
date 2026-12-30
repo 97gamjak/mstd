@@ -379,3 +379,79 @@ TEST_CASE("Directory::operator/", "[file]")
         CHECK(result.status() == FileStatus::Ok);
     }
 }
+
+TEST_CASE("File::existsAsRegularFile", "[file]")
+{
+    TempDir    tmp("mstd_test_file_exists_regular");
+    const auto filePath = (tmp.path / "regular.txt").string();
+
+    SECTION("true for an existing regular file")
+    {
+        std::ofstream(filePath) << "content";
+
+        CHECK(mstd::File(filePath, FileType::RegularFile).existsAsRegularFile());
+        CHECK(mstd::RegularFile(filePath).existsAsRegularFile());
+    }
+
+    SECTION("false for a missing file")
+    {
+        CHECK_FALSE(
+            mstd::File(filePath, FileType::RegularFile).existsAsRegularFile()
+        );
+    }
+
+    SECTION("false if the file type is Directory")
+    {
+        std::ofstream(filePath) << "content";
+
+        CHECK_FALSE(
+            mstd::File(filePath, FileType::Directory).existsAsRegularFile()
+        );
+    }
+
+    SECTION("false if the path is a directory")
+    {
+        CHECK_FALSE(mstd::File(tmp.path.string(), FileType::RegularFile)
+                        .existsAsRegularFile());
+    }
+}
+
+TEST_CASE("File::existsAsDirectory", "[file]")
+{
+    TempDir    tmp("mstd_test_file_exists_dir");
+    const auto dirPath = (tmp.path / "sub").string();
+
+    SECTION("true for an existing directory")
+    {
+        fs::create_directories(dirPath);
+
+        CHECK(mstd::File(dirPath, FileType::Directory).existsAsDirectory());
+        CHECK(mstd::Directory(dirPath).existsAsDirectory());
+    }
+
+    SECTION("false for a missing directory")
+    {
+        CHECK_FALSE(
+            mstd::File(dirPath, FileType::Directory).existsAsDirectory()
+        );
+    }
+
+    SECTION("false if the file type is RegularFile")
+    {
+        fs::create_directories(dirPath);
+
+        CHECK_FALSE(
+            mstd::File(dirPath, FileType::RegularFile).existsAsDirectory()
+        );
+    }
+
+    SECTION("false if the path is a regular file")
+    {
+        const auto filePath = (tmp.path / "regular.txt").string();
+        std::ofstream(filePath) << "content";
+
+        CHECK_FALSE(
+            mstd::File(filePath, FileType::Directory).existsAsDirectory()
+        );
+    }
+}
