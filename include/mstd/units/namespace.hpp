@@ -48,8 +48,15 @@ namespace mstd::units
         mp_units::isq::thermodynamic_temperature;
 
     // units that should be forwarded
-    inline constexpr auto Pa = mp_units::si::unit_symbols::Pa;
     inline constexpr auto m  = mp_units::si::unit_symbols::m;
+    inline constexpr auto cm = mp_units::si::unit_symbols::cm;
+
+    inline constexpr auto Pa  = mp_units::si::unit_symbols::Pa;
+    inline constexpr auto s   = mp_units::si::unit_symbols::s;
+    inline constexpr auto kg  = mp_units::si::unit_symbols::kg;
+    inline constexpr auto J   = mp_units::si::unit_symbols::J;
+    inline constexpr auto K   = mp_units::si::unit_symbols::K;
+    inline constexpr auto mol = mp_units::si::unit_symbols::mol;
 
 }   // namespace mstd::units
 
