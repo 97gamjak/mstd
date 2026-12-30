@@ -142,13 +142,6 @@ namespace mstd
     }
 
     /**
-     * @brief returns the file name of the File object
-     *
-     * @return the file name
-     */
-    inline std::string File::fileName() const { return _fileName; }
-
-    /**
      * @brief checks if the file name is present in the filesystem
      *
      * @return true if the file name exists, false otherwise

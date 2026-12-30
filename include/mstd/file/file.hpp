@@ -27,6 +27,7 @@
 #include <string>
 
 #include "mstd/enum.hpp"
+#include "mstd/utils.hpp"
 
 namespace mstd
 {
@@ -69,13 +70,13 @@ namespace mstd
         FileStatus status() const;
 
         [[nodiscard]]
-        std::string fileName() const;
-
-        [[nodiscard]]
         constexpr bool operator==(const File &other) const = default;
 
         [[nodiscard]]
         bool isFileNamePresent() const;
+
+        CONST_GETTER(_fileName);
+        CONST_GETTER(_fileType);
     };
 
     /**
