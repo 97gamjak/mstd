@@ -157,11 +157,23 @@ namespace mstd
      * @param file the file to combine with this directory
      * @return File representing the combined path
      */
-    inline File Directory::operator/(const File &file) const
+    inline RegularFile Directory::operator/(const RegularFile &file) const
     {
-        return File(
-            std::filesystem::path(get_fileName()) / file.get_fileName(),
-            file.get_fileType()
+        return RegularFile(
+            std::filesystem::path(get_fileName()) / file.get_fileName()
+        );
+    }
+
+    /**
+     * @brief combines this directory with another directory to form a new path
+     *
+     * @param dir the directory to combine with this directory
+     * @return Directory representing the combined path
+     */
+    inline Directory Directory::operator/(const Directory &dir) const
+    {
+        return Directory(
+            std::filesystem::path(get_fileName()) / dir.get_fileName()
         );
     }
 

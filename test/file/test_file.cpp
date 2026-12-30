@@ -355,9 +355,8 @@ TEST_CASE("Directory::operator/", "[file]")
 
     SECTION("can be chained through directories")
     {
-        const auto sub    = dir / mstd::Directory("sub");
-        const auto result = mstd::Directory(sub.get_fileName()) /
-                            mstd::RegularFile("b.txt");
+        const auto result =
+            dir / mstd::Directory("sub") / mstd::RegularFile("b.txt");
 
         CHECK(result.get_fileName() == "some/dir/sub/b.txt");
     }
@@ -453,5 +452,33 @@ TEST_CASE("File::existsAsDirectory", "[file]")
         CHECK_FALSE(
             mstd::File(filePath, FileType::Directory).existsAsDirectory()
         );
+    }
+}
+
+TEST_CASE("Directory::operator/ returns the type of the right operand", "[file]")
+{
+    const mstd::Directory dir("some/dir");
+
+    STATIC_CHECK(std::is_same_v<
+                 decltype(dir / std::declval<mstd::RegularFile>()),
+                 mstd::RegularFile>);
+    STATIC_CHECK(std::is_same_v<
+                 decltype(dir / std::declval<mstd::Directory>()),
+                 mstd::Directory>);
+
+    SECTION("directory operand yields a Directory that can be joined further")
+    {
+        const mstd::Directory result = dir / mstd::Directory("sub");
+
+        CHECK(result.get_fileName() == "some/dir/sub");
+        CHECK(result.get_fileType() == FileType::Directory);
+    }
+
+    SECTION("regular file operand yields a RegularFile")
+    {
+        const mstd::RegularFile result = dir / mstd::RegularFile("a.txt");
+
+        CHECK(result.get_fileName() == "some/dir/a.txt");
+        CHECK(result.get_fileType() == FileType::RegularFile);
     }
 }

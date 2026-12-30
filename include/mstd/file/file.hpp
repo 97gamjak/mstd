@@ -103,7 +103,10 @@ namespace mstd
         explicit Directory(std::string fileName);
 
         [[nodiscard]]
-        File operator/(const File &file) const;
+        RegularFile operator/(const RegularFile &file) const;
+
+        [[nodiscard]]
+        Directory operator/(const Directory &dir) const;
     };
 }   // namespace mstd
 
