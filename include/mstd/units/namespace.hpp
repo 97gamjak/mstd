@@ -54,6 +54,7 @@ namespace mstd::units
     inline constexpr auto mm = mp_units::si::unit_symbols::mm;
     inline constexpr auto um = mp_units::si::unit_symbols::um;
     inline constexpr auto nm = mp_units::si::unit_symbols::nm;
+    inline constexpr auto pm = mp_units::si::unit_symbols::pm;
 
     inline constexpr auto rad = mp_units::angular::unit_symbols::rad;
     inline constexpr auto deg = mp_units::angular::unit_symbols::deg;
