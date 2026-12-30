@@ -51,6 +51,9 @@ namespace mstd::units
     // units that should be forwarded
     inline constexpr auto m  = mp_units::si::unit_symbols::m;
     inline constexpr auto cm = mp_units::si::unit_symbols::cm;
+    inline constexpr auto mm = mp_units::si::unit_symbols::mm;
+    inline constexpr auto um = mp_units::si::unit_symbols::um;
+    inline constexpr auto nm = mp_units::si::unit_symbols::nm;
 
     inline constexpr auto rad = mp_units::angular::unit_symbols::rad;
     inline constexpr auto deg = mp_units::angular::unit_symbols::deg;
@@ -65,13 +68,14 @@ namespace mstd::units
     inline constexpr auto kg = mp_units::si::unit_symbols::kg;
     inline constexpr auto g  = mp_units::si::unit_symbols::g;
 
-    inline constexpr auto mol = mp_units::si::unit_symbols::mol;
+    inline constexpr auto kJ = mp_units::si::unit_symbols::kJ;
+    inline constexpr auto J  = mp_units::si::unit_symbols::J;
+    inline constexpr auto eV = mp_units::si::unit_symbols::eV;
 
-    inline constexpr auto g_per_mol = g / mol;
+    inline constexpr auto mol = mp_units::si::unit_symbols::mol;
 
     inline constexpr auto Pa = mp_units::si::unit_symbols::Pa;
     inline constexpr auto Hz = mp_units::si::unit_symbols::Hz;
-    inline constexpr auto J  = mp_units::si::unit_symbols::J;
     inline constexpr auto K  = mp_units::si::unit_symbols::K;
 
 }   // namespace mstd::units
