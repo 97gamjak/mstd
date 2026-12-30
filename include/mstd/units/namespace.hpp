@@ -47,6 +47,9 @@ namespace mstd::units
     inline constexpr auto temperature =
         mp_units::isq::thermodynamic_temperature;
 
+    // units that should be forwarded
+    inline constexpr auto Pa = mp_units::si::unit_symbols::Pa;
+
 }   // namespace mstd::units
 
 namespace mstd
