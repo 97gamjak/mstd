@@ -65,6 +65,35 @@ namespace mstd
     }
 
     /**
+     * @brief retrieves the RegularFile object if this File represents a regular
+     * file
+     *
+     * @return std::optional containing the RegularFile object if applicable,
+     * std::nullopt otherwise
+     */
+    inline std::optional<RegularFile> File::regularFile() const
+    {
+        if (_fileType == FileType::RegularFile)
+            return RegularFile(_fileName);
+
+        return std::nullopt;
+    }
+
+    /**
+     * @brief retrieves the Directory object if this File represents a directory
+     *
+     * @return std::optional containing the Directory object if applicable,
+     * std::nullopt otherwise
+     */
+    inline std::optional<Directory> File::directory() const
+    {
+        if (_fileType == FileType::Directory)
+            return Directory(_fileName);
+
+        return std::nullopt;
+    }
+
+    /**
      * @brief retrieves the status of the file
      *
      * @return FileStatus indicating the current status of the file

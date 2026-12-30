@@ -43,6 +43,9 @@ namespace mstd
 
 #undef FILE_STATUS
 
+    class RegularFile;
+    class Directory;
+
     /**
      * @brief Represents a file in the filesystem.
      */
@@ -54,6 +57,12 @@ namespace mstd
 
        public:
         explicit File(std::string fileName, FileType fileType);
+
+        [[nodiscard]]
+        std::optional<RegularFile> regularFile() const;
+
+        [[nodiscard]]
+        std::optional<Directory> directory() const;
 
         [[nodiscard]]
         FileStatus status() const;

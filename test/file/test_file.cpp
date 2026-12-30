@@ -233,3 +233,49 @@ TEST_CASE("File equality", "[file]")
         mstd::File("a", FileType::Directory)
     );
 }
+
+TEST_CASE("File::regularFile", "[file]")
+{
+    SECTION("returns a RegularFile for a regular file type")
+    {
+        const mstd::File file("a.txt", FileType::RegularFile);
+
+        const auto regular = file.regularFile();
+        REQUIRE(regular.has_value());
+        CHECK(regular->fileName() == "a.txt");
+    }
+
+    SECTION("returns nullopt for a directory type")
+    {
+        const mstd::File file("some/dir", FileType::Directory);
+
+        CHECK_FALSE(file.regularFile().has_value());
+    }
+}
+
+TEST_CASE("File::directory", "[file]")
+{
+    SECTION("returns a Directory for a directory type")
+    {
+        const mstd::File file("some/dir", FileType::Directory);
+
+        const auto dir = file.directory();
+        REQUIRE(dir.has_value());
+        CHECK(dir->fileName() == "some/dir");
+    }
+
+    SECTION("returns nullopt for a regular file type")
+    {
+        const mstd::File file("a.txt", FileType::RegularFile);
+
+        CHECK_FALSE(file.directory().has_value());
+    }
+}
+
+TEST_CASE("File::regularFile and File::directory on derived types", "[file]")
+{
+    CHECK(mstd::RegularFile("a.txt").regularFile().has_value());
+    CHECK_FALSE(mstd::RegularFile("a.txt").directory().has_value());
+    CHECK(mstd::Directory("d").directory().has_value());
+    CHECK_FALSE(mstd::Directory("d").regularFile().has_value());
+}
