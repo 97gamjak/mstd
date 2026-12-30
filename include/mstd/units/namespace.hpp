@@ -53,6 +53,7 @@ namespace mstd::units
 
     inline constexpr auto Pa  = mp_units::si::unit_symbols::Pa;
     inline constexpr auto s   = mp_units::si::unit_symbols::s;
+    inline constexpr auto Hz  = mp_units::si::unit_symbols::Hz;
     inline constexpr auto kg  = mp_units::si::unit_symbols::kg;
     inline constexpr auto J   = mp_units::si::unit_symbols::J;
     inline constexpr auto K   = mp_units::si::unit_symbols::K;
