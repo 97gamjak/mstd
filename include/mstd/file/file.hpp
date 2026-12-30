@@ -95,6 +95,9 @@ namespace mstd
     {
        public:
         explicit Directory(std::string fileName);
+
+        [[nodiscard]]
+        File operator/(const File &file) const;
     };
 }   // namespace mstd
 

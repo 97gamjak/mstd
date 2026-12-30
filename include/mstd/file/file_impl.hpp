@@ -151,6 +151,20 @@ namespace mstd
         return std::filesystem::exists(_fileName);
     }
 
+    /**
+     * @brief combines this directory with another file to form a new path
+     *
+     * @param file the file to combine with this directory
+     * @return File representing the combined path
+     */
+    inline File Directory::operator/(const File &file) const
+    {
+        return File(
+            std::filesystem::path(get_fileName()) / file.get_fileName(),
+            file.get_fileType()
+        );
+    }
+
 }   // namespace mstd
 
 #endif   // __MSTD__FILE__FILE_IMPL_HPP__

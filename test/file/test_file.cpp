@@ -66,10 +66,10 @@ namespace
 
 TEST_CASE("File stores its file name", "[file]")
 {
-    CHECK(mstd::File("some/path.txt", FileType::RegularFile).fileName() ==
+    CHECK(mstd::File("some/path.txt", FileType::RegularFile).get_fileName() ==
           "some/path.txt");
-    CHECK(mstd::RegularFile("a.txt").fileName() == "a.txt");
-    CHECK(mstd::Directory("some/dir").fileName() == "some/dir");
+    CHECK(mstd::RegularFile("a.txt").get_fileName() == "a.txt");
+    CHECK(mstd::Directory("some/dir").get_fileName() == "some/dir");
 }
 
 TEST_CASE("File::status for regular files", "[file]")
@@ -243,7 +243,7 @@ TEST_CASE("File::regularFile", "[file]")
 
         const auto regular = file.regularFile();
         REQUIRE(regular.has_value());
-        CHECK(regular->fileName() == "a.txt");
+        CHECK(regular->get_fileName() == "a.txt");
     }
 
     SECTION("returns nullopt for a directory type")
@@ -262,7 +262,7 @@ TEST_CASE("File::directory", "[file]")
 
         const auto dir = file.directory();
         REQUIRE(dir.has_value());
-        CHECK(dir->fileName() == "some/dir");
+        CHECK(dir->get_fileName() == "some/dir");
     }
 
     SECTION("returns nullopt for a regular file type")
@@ -332,4 +332,50 @@ TEST_CASE("File has a virtual destructor", "[file]")
     STATIC_CHECK(std::has_virtual_destructor_v<mstd::File>);
     STATIC_CHECK(std::has_virtual_destructor_v<mstd::RegularFile>);
     STATIC_CHECK(std::has_virtual_destructor_v<mstd::Directory>);
+}
+
+TEST_CASE("Directory::operator/", "[file]")
+{
+    const mstd::Directory dir("some/dir");
+
+    SECTION("joins the directory and the file name")
+    {
+        const auto result = dir / mstd::RegularFile("a.txt");
+
+        CHECK(result.get_fileName() == "some/dir/a.txt");
+    }
+
+    SECTION("keeps the file type of the right operand")
+    {
+        CHECK((dir / mstd::RegularFile("a.txt")).get_fileType() ==
+              FileType::RegularFile);
+        CHECK((dir / mstd::Directory("sub")).get_fileType() ==
+              FileType::Directory);
+    }
+
+    SECTION("can be chained through directories")
+    {
+        const auto sub    = dir / mstd::Directory("sub");
+        const auto result = mstd::Directory(sub.get_fileName()) /
+                            mstd::RegularFile("b.txt");
+
+        CHECK(result.get_fileName() == "some/dir/sub/b.txt");
+    }
+
+    SECTION("an absolute right operand replaces the directory")
+    {
+        CHECK((dir / mstd::RegularFile("/abs/a.txt")).get_fileName() ==
+              "/abs/a.txt");
+    }
+
+    SECTION("the result can be checked against the filesystem")
+    {
+        TempDir tmp("mstd_test_file_operator_div");
+        std::ofstream((tmp.path / "x.txt").string()) << "content";
+
+        const auto result =
+            mstd::Directory(tmp.path.string()) / mstd::RegularFile("x.txt");
+
+        CHECK(result.status() == FileStatus::Ok);
+    }
 }
