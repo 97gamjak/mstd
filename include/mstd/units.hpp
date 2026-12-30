@@ -24,6 +24,7 @@
 #define __MSTD__UNITS_HPP__
 
 #include <mp-units/math.h>
+#include <mp-units/systems/angular/math.h>
 #include <mp-units/systems/si/math.h>
 
 #include <cmath>
@@ -40,8 +41,25 @@ namespace mstd::detail
 {
     // quantity overloads: more specialized than the generic fallback, so they
     // win
+    // angles (angular::angle kind) need mp_units::angular::fn, while
+    // si::fn only accepts isq::angular_measure
 #define MSTD_UNITS_TRIG_HOOK(fn)                                             \
     template <auto R, typename Rep>                                          \
+    requires requires(const ::mp_units::quantity<R, Rep> &q) {               \
+        ::mp_units::angular::fn(q);                                          \
+    }                                                                        \
+    constexpr auto fn##_impl(const ::mp_units::quantity<R, Rep> &q, adl_tag) \
+    {                                                                        \
+        return ::mp_units::angular::fn(q).numerical_value_in(                \
+            ::mp_units::one                                                  \
+        );                                                                   \
+    }                                                                        \
+    template <auto R, typename Rep>                                          \
+    requires(                                                                \
+        !requires(const ::mp_units::quantity<R, Rep> &q) {                   \
+            ::mp_units::angular::fn(q);                                      \
+        }                                                                    \
+    )                                                                        \
     constexpr auto fn##_impl(const ::mp_units::quantity<R, Rep> &q, adl_tag) \
     {                                                                        \
         return ::mp_units::si::fn(q).numerical_value_in(::mp_units::one);    \
