@@ -24,6 +24,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <type_traits>
 #include <unistd.h>
 
 #include "mstd/file/file.hpp"
@@ -278,4 +279,57 @@ TEST_CASE("File::regularFile and File::directory on derived types", "[file]")
     CHECK_FALSE(mstd::RegularFile("a.txt").directory().has_value());
     CHECK(mstd::Directory("d").directory().has_value());
     CHECK_FALSE(mstd::Directory("d").regularFile().has_value());
+}
+
+TEST_CASE("File::isFileNamePresent", "[file]")
+{
+    TempDir tmp("mstd_test_file_present");
+
+    SECTION("true for an existing regular file")
+    {
+        const auto filePath = (tmp.path / "present.txt").string();
+        std::ofstream(filePath) << "content";
+
+        CHECK(mstd::File(filePath, FileType::RegularFile).isFileNamePresent());
+    }
+
+    SECTION("true for an existing directory")
+    {
+        CHECK(mstd::File(tmp.path.string(), FileType::Directory)
+                  .isFileNamePresent());
+    }
+
+    SECTION("false for a missing path")
+    {
+        const auto missing = (tmp.path / "missing.txt").string();
+
+        CHECK_FALSE(
+            mstd::File(missing, FileType::RegularFile).isFileNamePresent()
+        );
+    }
+
+    SECTION("does not check the file type")
+    {
+        CHECK(mstd::File(tmp.path.string(), FileType::RegularFile)
+                  .isFileNamePresent());
+    }
+
+    SECTION("works for the derived types")
+    {
+        const auto filePath = (tmp.path / "derived.txt").string();
+        std::ofstream(filePath) << "content";
+
+        CHECK(mstd::RegularFile(filePath).isFileNamePresent());
+        CHECK(mstd::Directory(tmp.path.string()).isFileNamePresent());
+        CHECK_FALSE(
+            mstd::Directory((tmp.path / "nope").string()).isFileNamePresent()
+        );
+    }
+}
+
+TEST_CASE("File has a virtual destructor", "[file]")
+{
+    STATIC_CHECK(std::has_virtual_destructor_v<mstd::File>);
+    STATIC_CHECK(std::has_virtual_destructor_v<mstd::RegularFile>);
+    STATIC_CHECK(std::has_virtual_destructor_v<mstd::Directory>);
 }

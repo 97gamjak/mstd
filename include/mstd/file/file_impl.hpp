@@ -147,6 +147,17 @@ namespace mstd
      * @return the file name
      */
     inline std::string File::fileName() const { return _fileName; }
+
+    /**
+     * @brief checks if the file name is present in the filesystem
+     *
+     * @return true if the file name exists, false otherwise
+     */
+    inline bool File::isFileNamePresent() const
+    {
+        return std::filesystem::exists(_fileName);
+    }
+
 }   // namespace mstd
 
 #endif   // __MSTD__FILE__FILE_IMPL_HPP__

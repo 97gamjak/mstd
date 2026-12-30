@@ -57,6 +57,7 @@ namespace mstd
 
        public:
         explicit File(std::string fileName, FileType fileType);
+        virtual ~File() = default;
 
         [[nodiscard]]
         std::optional<RegularFile> regularFile() const;
@@ -72,6 +73,9 @@ namespace mstd
 
         [[nodiscard]]
         constexpr bool operator==(const File &other) const = default;
+
+        [[nodiscard]]
+        bool isFileNamePresent() const;
     };
 
     /**

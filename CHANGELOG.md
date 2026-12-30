@@ -8,10 +8,8 @@ All notable changes to this project will be documented in this file.
 ### File
 
 - add `File::regularFile()` and `File::directory()`, returning a `std::optional<RegularFile>` / `std::optional<Directory>` if the `File` has the matching `FileType` and `std::nullopt` otherwise
-
-### Tests
-
-- add tests for `File::regularFile()` and `File::directory()`
+- add `File::isFileNamePresent()`, which checks whether the file name exists in the filesystem regardless of its `FileType`
+- give `File` a virtual destructor so it can be used as a polymorphic base
 
 ## [1.11.1](https://github.com/repo/owner/releases/tag/1.11.1) - 2026-12-29
 
