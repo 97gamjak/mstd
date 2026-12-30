@@ -23,6 +23,7 @@
 #ifndef __MSTD__UNITS__NAMESPACE_HPP__
 #define __MSTD__UNITS__NAMESPACE_HPP__
 
+#include <mp-units/systems/angular/units.h>
 #include <mp-units/systems/isq/base_quantities.h>
 #include <mp-units/systems/isq/electromagnetism.h>
 #include <mp-units/systems/isq/mechanics.h>
@@ -51,13 +52,27 @@ namespace mstd::units
     inline constexpr auto m  = mp_units::si::unit_symbols::m;
     inline constexpr auto cm = mp_units::si::unit_symbols::cm;
 
-    inline constexpr auto Pa  = mp_units::si::unit_symbols::Pa;
-    inline constexpr auto s   = mp_units::si::unit_symbols::s;
-    inline constexpr auto Hz  = mp_units::si::unit_symbols::Hz;
-    inline constexpr auto kg  = mp_units::si::unit_symbols::kg;
-    inline constexpr auto J   = mp_units::si::unit_symbols::J;
-    inline constexpr auto K   = mp_units::si::unit_symbols::K;
+    inline constexpr auto rad = mp_units::angular::unit_symbols::rad;
+    inline constexpr auto deg = mp_units::angular::unit_symbols::deg;
+
+    inline constexpr auto s  = mp_units::si::unit_symbols::s;
+    inline constexpr auto ms = mp_units::si::unit_symbols::ms;
+    inline constexpr auto us = mp_units::si::unit_symbols::us;
+    inline constexpr auto ns = mp_units::si::unit_symbols::ns;
+    inline constexpr auto ps = mp_units::si::unit_symbols::ps;
+    inline constexpr auto fs = mp_units::si::unit_symbols::fs;
+
+    inline constexpr auto kg = mp_units::si::unit_symbols::kg;
+    inline constexpr auto g  = mp_units::si::unit_symbols::g;
+
     inline constexpr auto mol = mp_units::si::unit_symbols::mol;
+
+    inline constexpr auto g_per_mol = g / mol;
+
+    inline constexpr auto Pa = mp_units::si::unit_symbols::Pa;
+    inline constexpr auto Hz = mp_units::si::unit_symbols::Hz;
+    inline constexpr auto J  = mp_units::si::unit_symbols::J;
+    inline constexpr auto K  = mp_units::si::unit_symbols::K;
 
 }   // namespace mstd::units
 
