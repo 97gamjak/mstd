@@ -65,6 +65,35 @@ namespace mstd
     }
 
     /**
+     * @brief retrieves the RegularFile object if this File represents a regular
+     * file
+     *
+     * @return std::optional containing the RegularFile object if applicable,
+     * std::nullopt otherwise
+     */
+    inline std::optional<RegularFile> File::regularFile() const
+    {
+        if (_fileType == FileType::RegularFile)
+            return RegularFile(_fileName);
+
+        return std::nullopt;
+    }
+
+    /**
+     * @brief retrieves the Directory object if this File represents a directory
+     *
+     * @return std::optional containing the Directory object if applicable,
+     * std::nullopt otherwise
+     */
+    inline std::optional<Directory> File::directory() const
+    {
+        if (_fileType == FileType::Directory)
+            return Directory(_fileName);
+
+        return std::nullopt;
+    }
+
+    /**
      * @brief retrieves the status of the file
      *
      * @return FileStatus indicating the current status of the file
@@ -113,11 +142,61 @@ namespace mstd
     }
 
     /**
-     * @brief returns the file name of the File object
+     * @brief checks if the file name is present in the filesystem
      *
-     * @return the file name
+     * @return true if the file name exists, false otherwise
      */
-    inline std::string File::fileName() const { return _fileName; }
+    inline bool File::isFileNamePresent() const
+    {
+        return std::filesystem::exists(_fileName);
+    }
+
+    /**
+     * @brief combines this directory with another file to form a new path
+     *
+     * @param file the file to combine with this directory
+     * @return File representing the combined path
+     */
+    inline RegularFile Directory::operator/(const RegularFile &file) const
+    {
+        return RegularFile(
+            std::filesystem::path(get_fileName()) / file.get_fileName()
+        );
+    }
+
+    /**
+     * @brief combines this directory with another directory to form a new path
+     *
+     * @param dir the directory to combine with this directory
+     * @return Directory representing the combined path
+     */
+    inline Directory Directory::operator/(const Directory &dir) const
+    {
+        return Directory(
+            std::filesystem::path(get_fileName()) / dir.get_fileName()
+        );
+    }
+
+    /**
+     * @brief checks if the file exists as a directory in the filesystem
+     *
+     * @return true if the directory exists, false otherwise
+     */
+    inline bool File::existsAsDirectory() const
+    {
+        return _fileType == FileType::Directory && status() == FileStatus::Ok;
+    }
+
+    /**
+     * @brief checks if the regular file exists in the filesystem
+     *
+     * @return true if the regular file exists, false otherwise
+     */
+    inline bool File::existsAsRegularFile() const
+    {
+        return _fileType == FileType::RegularFile && status() == FileStatus::Ok;
+    }
+
 }   // namespace mstd
 
 #endif   // __MSTD__FILE__FILE_IMPL_HPP__

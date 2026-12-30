@@ -24,6 +24,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <type_traits>
 #include <unistd.h>
 
 #include "mstd/file/file.hpp"
@@ -65,10 +66,10 @@ namespace
 
 TEST_CASE("File stores its file name", "[file]")
 {
-    CHECK(mstd::File("some/path.txt", FileType::RegularFile).fileName() ==
+    CHECK(mstd::File("some/path.txt", FileType::RegularFile).get_fileName() ==
           "some/path.txt");
-    CHECK(mstd::RegularFile("a.txt").fileName() == "a.txt");
-    CHECK(mstd::Directory("some/dir").fileName() == "some/dir");
+    CHECK(mstd::RegularFile("a.txt").get_fileName() == "a.txt");
+    CHECK(mstd::Directory("some/dir").get_fileName() == "some/dir");
 }
 
 TEST_CASE("File::status for regular files", "[file]")
@@ -232,4 +233,252 @@ TEST_CASE("File equality", "[file]")
         mstd::File("a", FileType::RegularFile) ==
         mstd::File("a", FileType::Directory)
     );
+}
+
+TEST_CASE("File::regularFile", "[file]")
+{
+    SECTION("returns a RegularFile for a regular file type")
+    {
+        const mstd::File file("a.txt", FileType::RegularFile);
+
+        const auto regular = file.regularFile();
+        REQUIRE(regular.has_value());
+        CHECK(regular->get_fileName() == "a.txt");
+    }
+
+    SECTION("returns nullopt for a directory type")
+    {
+        const mstd::File file("some/dir", FileType::Directory);
+
+        CHECK_FALSE(file.regularFile().has_value());
+    }
+}
+
+TEST_CASE("File::directory", "[file]")
+{
+    SECTION("returns a Directory for a directory type")
+    {
+        const mstd::File file("some/dir", FileType::Directory);
+
+        const auto dir = file.directory();
+        REQUIRE(dir.has_value());
+        CHECK(dir->get_fileName() == "some/dir");
+    }
+
+    SECTION("returns nullopt for a regular file type")
+    {
+        const mstd::File file("a.txt", FileType::RegularFile);
+
+        CHECK_FALSE(file.directory().has_value());
+    }
+}
+
+TEST_CASE("File::regularFile and File::directory on derived types", "[file]")
+{
+    CHECK(mstd::RegularFile("a.txt").regularFile().has_value());
+    CHECK_FALSE(mstd::RegularFile("a.txt").directory().has_value());
+    CHECK(mstd::Directory("d").directory().has_value());
+    CHECK_FALSE(mstd::Directory("d").regularFile().has_value());
+}
+
+TEST_CASE("File::isFileNamePresent", "[file]")
+{
+    TempDir tmp("mstd_test_file_present");
+
+    SECTION("true for an existing regular file")
+    {
+        const auto filePath = (tmp.path / "present.txt").string();
+        std::ofstream(filePath) << "content";
+
+        CHECK(mstd::File(filePath, FileType::RegularFile).isFileNamePresent());
+    }
+
+    SECTION("true for an existing directory")
+    {
+        CHECK(mstd::File(tmp.path.string(), FileType::Directory)
+                  .isFileNamePresent());
+    }
+
+    SECTION("false for a missing path")
+    {
+        const auto missing = (tmp.path / "missing.txt").string();
+
+        CHECK_FALSE(
+            mstd::File(missing, FileType::RegularFile).isFileNamePresent()
+        );
+    }
+
+    SECTION("does not check the file type")
+    {
+        CHECK(mstd::File(tmp.path.string(), FileType::RegularFile)
+                  .isFileNamePresent());
+    }
+
+    SECTION("works for the derived types")
+    {
+        const auto filePath = (tmp.path / "derived.txt").string();
+        std::ofstream(filePath) << "content";
+
+        CHECK(mstd::RegularFile(filePath).isFileNamePresent());
+        CHECK(mstd::Directory(tmp.path.string()).isFileNamePresent());
+        CHECK_FALSE(
+            mstd::Directory((tmp.path / "nope").string()).isFileNamePresent()
+        );
+    }
+}
+
+TEST_CASE("File has a virtual destructor", "[file]")
+{
+    STATIC_CHECK(std::has_virtual_destructor_v<mstd::File>);
+    STATIC_CHECK(std::has_virtual_destructor_v<mstd::RegularFile>);
+    STATIC_CHECK(std::has_virtual_destructor_v<mstd::Directory>);
+}
+
+TEST_CASE("Directory::operator/", "[file]")
+{
+    const mstd::Directory dir("some/dir");
+
+    SECTION("joins the directory and the file name")
+    {
+        const auto result = dir / mstd::RegularFile("a.txt");
+
+        CHECK(result.get_fileName() == "some/dir/a.txt");
+    }
+
+    SECTION("keeps the file type of the right operand")
+    {
+        CHECK((dir / mstd::RegularFile("a.txt")).get_fileType() ==
+              FileType::RegularFile);
+        CHECK((dir / mstd::Directory("sub")).get_fileType() ==
+              FileType::Directory);
+    }
+
+    SECTION("can be chained through directories")
+    {
+        const auto result =
+            dir / mstd::Directory("sub") / mstd::RegularFile("b.txt");
+
+        CHECK(result.get_fileName() == "some/dir/sub/b.txt");
+    }
+
+    SECTION("an absolute right operand replaces the directory")
+    {
+        CHECK((dir / mstd::RegularFile("/abs/a.txt")).get_fileName() ==
+              "/abs/a.txt");
+    }
+
+    SECTION("the result can be checked against the filesystem")
+    {
+        TempDir tmp("mstd_test_file_operator_div");
+        std::ofstream((tmp.path / "x.txt").string()) << "content";
+
+        const auto result =
+            mstd::Directory(tmp.path.string()) / mstd::RegularFile("x.txt");
+
+        CHECK(result.status() == FileStatus::Ok);
+    }
+}
+
+TEST_CASE("File::existsAsRegularFile", "[file]")
+{
+    TempDir    tmp("mstd_test_file_exists_regular");
+    const auto filePath = (tmp.path / "regular.txt").string();
+
+    SECTION("true for an existing regular file")
+    {
+        std::ofstream(filePath) << "content";
+
+        CHECK(mstd::File(filePath, FileType::RegularFile).existsAsRegularFile());
+        CHECK(mstd::RegularFile(filePath).existsAsRegularFile());
+    }
+
+    SECTION("false for a missing file")
+    {
+        CHECK_FALSE(
+            mstd::File(filePath, FileType::RegularFile).existsAsRegularFile()
+        );
+    }
+
+    SECTION("false if the file type is Directory")
+    {
+        std::ofstream(filePath) << "content";
+
+        CHECK_FALSE(
+            mstd::File(filePath, FileType::Directory).existsAsRegularFile()
+        );
+    }
+
+    SECTION("false if the path is a directory")
+    {
+        CHECK_FALSE(mstd::File(tmp.path.string(), FileType::RegularFile)
+                        .existsAsRegularFile());
+    }
+}
+
+TEST_CASE("File::existsAsDirectory", "[file]")
+{
+    TempDir    tmp("mstd_test_file_exists_dir");
+    const auto dirPath = (tmp.path / "sub").string();
+
+    SECTION("true for an existing directory")
+    {
+        fs::create_directories(dirPath);
+
+        CHECK(mstd::File(dirPath, FileType::Directory).existsAsDirectory());
+        CHECK(mstd::Directory(dirPath).existsAsDirectory());
+    }
+
+    SECTION("false for a missing directory")
+    {
+        CHECK_FALSE(
+            mstd::File(dirPath, FileType::Directory).existsAsDirectory()
+        );
+    }
+
+    SECTION("false if the file type is RegularFile")
+    {
+        fs::create_directories(dirPath);
+
+        CHECK_FALSE(
+            mstd::File(dirPath, FileType::RegularFile).existsAsDirectory()
+        );
+    }
+
+    SECTION("false if the path is a regular file")
+    {
+        const auto filePath = (tmp.path / "regular.txt").string();
+        std::ofstream(filePath) << "content";
+
+        CHECK_FALSE(
+            mstd::File(filePath, FileType::Directory).existsAsDirectory()
+        );
+    }
+}
+
+TEST_CASE("Directory::operator/ returns the type of the right operand", "[file]")
+{
+    const mstd::Directory dir("some/dir");
+
+    STATIC_CHECK(std::is_same_v<
+                 decltype(dir / std::declval<mstd::RegularFile>()),
+                 mstd::RegularFile>);
+    STATIC_CHECK(std::is_same_v<
+                 decltype(dir / std::declval<mstd::Directory>()),
+                 mstd::Directory>);
+
+    SECTION("directory operand yields a Directory that can be joined further")
+    {
+        const mstd::Directory result = dir / mstd::Directory("sub");
+
+        CHECK(result.get_fileName() == "some/dir/sub");
+        CHECK(result.get_fileType() == FileType::Directory);
+    }
+
+    SECTION("regular file operand yields a RegularFile")
+    {
+        const mstd::RegularFile result = dir / mstd::RegularFile("a.txt");
+
+        CHECK(result.get_fileName() == "some/dir/a.txt");
+        CHECK(result.get_fileType() == FileType::RegularFile);
+    }
 }

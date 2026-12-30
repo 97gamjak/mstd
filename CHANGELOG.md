@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 ## Next Release
 
 <!-- insertion marker -->
+### File
+
+- add `File::regularFile()` and `File::directory()`, returning a `std::optional<RegularFile>` / `std::optional<Directory>` if the `File` has the matching `FileType` and `std::nullopt` otherwise
+- add `File::isFileNamePresent()`, which checks whether the file name exists in the filesystem regardless of its `FileType`
+- give `File` a virtual destructor so it can be used as a polymorphic base
+- add `Directory::operator/`, which joins a directory with a `File` and returns a new `File` with the right operand's `FileType`
+- **breaking:** replace `File::fileName()` with the `get_fileName()` getter and add `get_fileType()`
+
 ## [1.11.1](https://github.com/repo/owner/releases/tag/1.11.1) - 2026-12-29
 
 ### File

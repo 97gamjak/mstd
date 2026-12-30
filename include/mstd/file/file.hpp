@@ -27,6 +27,7 @@
 #include <string>
 
 #include "mstd/enum.hpp"
+#include "mstd/utils.hpp"
 
 namespace mstd
 {
@@ -43,6 +44,9 @@ namespace mstd
 
 #undef FILE_STATUS
 
+    class RegularFile;
+    class Directory;
+
     /**
      * @brief Represents a file in the filesystem.
      */
@@ -54,15 +58,31 @@ namespace mstd
 
        public:
         explicit File(std::string fileName, FileType fileType);
+        virtual ~File() = default;
+
+        [[nodiscard]]
+        std::optional<RegularFile> regularFile() const;
+
+        [[nodiscard]]
+        std::optional<Directory> directory() const;
 
         [[nodiscard]]
         FileStatus status() const;
 
         [[nodiscard]]
-        std::string fileName() const;
+        constexpr bool operator==(const File &other) const = default;
 
         [[nodiscard]]
-        constexpr bool operator==(const File &other) const = default;
+        bool isFileNamePresent() const;
+
+        [[nodiscard]]
+        bool existsAsRegularFile() const;
+
+        [[nodiscard]]
+        bool existsAsDirectory() const;
+
+        CONST_GETTER(_fileName);
+        CONST_GETTER(_fileType);
     };
 
     /**
@@ -81,6 +101,12 @@ namespace mstd
     {
        public:
         explicit Directory(std::string fileName);
+
+        [[nodiscard]]
+        RegularFile operator/(const RegularFile &file) const;
+
+        [[nodiscard]]
+        Directory operator/(const Directory &dir) const;
     };
 }   // namespace mstd
 
