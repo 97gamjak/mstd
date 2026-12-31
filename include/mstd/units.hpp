@@ -23,11 +23,13 @@
 #ifndef __MSTD__UNITS_HPP__
 #define __MSTD__UNITS_HPP__
 
+#include <mp-units/math.h>
+#include <mp-units/systems/angular/math.h>
+#include <mp-units/systems/si/math.h>
+
 #include <cmath>
 #include <cstdint>
 #include <type_traits>
-#include <mp-units/math.h>
-#include <mp-units/systems/si/math.h>
 
 #include "mstd/math.hpp"               // needed for mstd::detail::adl_tag
 #include "units/namespace.hpp"         // IWYU pragma: export
@@ -39,8 +41,25 @@ namespace mstd::detail
 {
     // quantity overloads: more specialized than the generic fallback, so they
     // win
+    // angles (angular::angle kind) need mp_units::angular::fn, while
+    // si::fn only accepts isq::angular_measure
 #define MSTD_UNITS_TRIG_HOOK(fn)                                             \
     template <auto R, typename Rep>                                          \
+    requires requires(const ::mp_units::quantity<R, Rep> &q) {               \
+        ::mp_units::angular::fn(q);                                          \
+    }                                                                        \
+    constexpr auto fn##_impl(const ::mp_units::quantity<R, Rep> &q, adl_tag) \
+    {                                                                        \
+        return ::mp_units::angular::fn(q).numerical_value_in(                \
+            ::mp_units::one                                                  \
+        );                                                                   \
+    }                                                                        \
+    template <auto R, typename Rep>                                          \
+    requires(                                                                \
+        !requires(const ::mp_units::quantity<R, Rep> &q) {                   \
+            ::mp_units::angular::fn(q);                                      \
+        }                                                                    \
+    )                                                                        \
     constexpr auto fn##_impl(const ::mp_units::quantity<R, Rep> &q, adl_tag) \
     {                                                                        \
         return ::mp_units::si::fn(q).numerical_value_in(::mp_units::one);    \
@@ -53,9 +72,8 @@ namespace mstd::detail
 
     /// quantity that is implicitly convertible to a plain number
     template <typename Q>
-    concept dimensionless_quantity = requires(const Q &q) {
-        q.numerical_value_in(::mp_units::one);
-    };
+    concept dimensionless_quantity =
+        requires(const Q &q) { q.numerical_value_in(::mp_units::one); };
 
     // exp/log/erfc are only defined for dimensionless arguments -> plain number
     template <auto R, typename Rep>
@@ -152,7 +170,10 @@ namespace mstd
         std::is_arithmetic_v<U> &&
         detail::dimensionless_quantity<::mp_units::quantity<R, Rep>>
     )
-    constexpr auto pow(const ::mp_units::quantity<R, Rep> &base, const U &exponent)
+    constexpr auto pow(
+        const ::mp_units::quantity<R, Rep> &base,
+        const U                            &exponent
+    )
     {
         return std::pow(base.numerical_value_in(::mp_units::one), exponent);
     }
