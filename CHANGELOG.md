@@ -4,13 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release
 
+<!-- insertion marker -->
+## [1.12.0](https://github.com/repo/owner/releases/tag/1.12.0) - 2026-12-31
+
 ### Units
 
 - move `rad` and `deg` to the `mp_units::angular` system so that angles are no longer dimensionless (issue #234)
 - `mstd::detail` trig hooks now use `mp_units::angular::<fn>` for `angular::angle` quantities and fall back to `mp_units::si::<fn>` otherwise
 - **breaking:** `mstd::units` no longer pulls in `mp_units::si::unit_symbols` via a using-directive; the unit symbols are now forwarded explicitly: `m`, `cm`, `mm`, `um`, `nm`, `pm`, `rad`, `deg`, `s`, `ms`, `us`, `ns`, `ps`, `fs`, `kg`, `g`, `kJ`, `J`, `eV`, `mol`, `Pa`, `Hz`, `K`
 
-<!-- insertion marker -->
 ## [1.11.1](https://github.com/repo/owner/releases/tag/1.11.1) - 2026-12-29
 
 ### File
@@ -468,6 +470,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fix
 
 - add permissions to create tag workflow
+
 
 
 
